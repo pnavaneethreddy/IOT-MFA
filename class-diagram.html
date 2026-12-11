@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Class Diagram — IoT MFA Gateway</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f8fafc;
+    color: #0f172a;
+    padding: 40px 32px 60px;
+  }
+
+  /* ── Page header ─────────────────────────────────────────── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .page-header h1 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.3px;
+  }
+  .page-header p {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .page-header .badge {
+    display: inline-block;
+    background: #1e3a8a;
+    color: white;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  /* ── Diagram canvas ──────────────────────────────────────── */
+  .diagram {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* ── Class box ───────────────────────────────────────────── */
+  .cls {
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.04);
+    font-size: 11.5px;
+    position: relative;
+  }
+
+  .cls-header {
+    padding: 9px 13px 8px;
+    border-bottom: 1.5px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .cls-header .stereotype {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: #64748b;
+    display: block;
+    letter-spacing: 0.4px;
+  }
+  .cls-header .name {
+    font-size: 13px;
+    font-weight: 700;
+    display: block;
+    margin-top: 1px;
+  }
+  .cls-header .dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* Section blocks */
+  .cls-section {
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .cls-section:last-child { border-bottom: none; }
+  .section-label {
+    font-size: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 0 13px 4px;
+  }
+
+  .field, .method {
+    padding: 3px 13px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    line-height: 1.55;
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    color: #334155;
+  }
+  .field .vis  { color: #94a3b8; font-size: 10px; }
+  .field .fname { color: #1e3a8a; font-weight: 600; }
+  .field .ftype { color: #64748b; font-size: 10px; }
+  .field .tag  {
+    font-size: 9px;
+    background: #f1f5f9;
+    color: #64748b;
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-left: auto;
+    border: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  .field .tag.sec { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .field .tag.idx { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+
+  .method .vis  { color: #94a3b8; font-size: 10px; }
+  .method .mname { color: #0369a1; font-weight: 600; }
+  .method .margs { color: #64748b; font-size: 10px; }
+  .method .mret  { color: #059669; font-size: 10px; margin-left: auto; }
+  .method.static .mname { text-decoration: underline; }
+  .method.async .mname::before { content: '⟳ '; font-size: 9px; }
+
+  /* Colour themes per layer */
+  .theme-model   .cls-header { background: #1e3a8a; }
+  .theme-model   .cls-header .name { color: white; }
+  .theme-model   .cls-header .stereotype { color: #93c5fd; }
+  .theme-model   .cls-header .dot { background: rgba(255,255,255,.15); color: white; }
+
+  .theme-service .cls-header { background: #065f46; }
+  .theme-service .cls-header .name { color: white; }
+  .theme-service .cls-header .stereotype { color: #6ee7b7; }
+  .theme-service .cls-header .dot { background: rgba(255,255,255,.15); color: white; }
+
+  .theme-ui      .cls-header { background: #4f46e5; }
+  .theme-ui      .cls-header .name { color: white; }
+  .theme-ui      .cls-header .stereotype { color: #c7d2fe; }
+  .theme-ui      .cls-header .dot { background: rgba(255,255,255,.15); color: white; }
+
+  .theme-util    .cls-header { background: #92400e; }
+  .theme-util    .cls-header .name { color: white; }
+  .theme-util    .cls-header .stereotype { color: #fcd34d; }
+  .theme-util    .cls-header .dot { background: rgba(255,255,255,.15); color: white; }
+
+  .theme-api     .cls-header { background: #0c4a6e; }
+  .theme-api     .cls-header .name { color: white; }
+  .theme-api     .cls-header .stereotype { color: #7dd3fc; }
+  .theme-api     .cls-header .dot { background: rgba(255,255,255,.15); color: white; }
+
+  .theme-state   .cls-header { background: #581c87; }
+  .theme-state   .cls-header .name { color: white; }
+  .theme-state   .cls-header .stereotype { color: #e9d5ff; }
+  .theme-state   .cls-header .dot { background: rgba(255,255,255,.15); color: white; }
+
+  /* ── Relationships ─────────────────────────────────────────── */
+  .relations {
+    max-width: 1280px;
+    margin: 28px auto 0;
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15,23,42,.06);
+  }
+  .relations-header {
+    background: #0f172a;
+    color: white;
+    padding: 9px 16px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+  }
+  .rel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  .rel-item {
+    padding: 10px 16px;
+    border-right: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 11px;
+  }
+  .rel-item:nth-child(3n) { border-right: none; }
+  .rel-arrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rel-from { color: #1e3a8a; font-weight: 700; }
+  .rel-sym  { color: #94a3b8; }
+  .rel-to   { color: #065f46; font-weight: 700; }
+  .rel-type {
+    font-size: 9.5px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #64748b;
+    margin-left: auto;
+  }
+  .rel-label { color: #64748b; font-size: 10px; }
+
+  /* ── Legend ────────────────────────────────────────────────── */
+  .legend {
+    max-width: 1280px;
+    margin: 16px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 16px;
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(15,23,42,.04);
+  }
+  .legend-title {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-right: 6px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    color: #475569;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .legend-sep { color: #cbd5e1; margin: 0 4px; }
+
+  /* ── Enumerations panel ────────────────────────────────────── */
+  .enums {
+    max-width: 1280px;
+    margin: 16px auto 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .enum-box {
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(15,23,42,.04);
+  }
+  .enum-header {
+    background: #374151;
+    color: white;
+    padding: 7px 12px;
+    font-size: 10.5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+  }
+  .enum-header span {
+    display: block;
+    font-size: 9px;
+    color: #9ca3af;
+    font-weight: 400;
+    margin-bottom: 1px;
+  }
+  .enum-val {
+    padding: 3px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: #374151;
+    border-bottom: 1px solid #f8fafc;
+  }
+  .enum-val:last-child { border-bottom: none; }
+
+  /* ── Print / screenshot ────────────────────────────────────── */
+  @media print {
+    body { background: white; padding: 20px; }
+    .no-print { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── PAGE HEADER ─────────────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="badge">UML Class Diagram</div>
+  <h1>Multifactor Authentication Protocol for IoT Gateway</h1>
+  <p>Using Biometric Authentication and Cryptographic Tokens &nbsp;|&nbsp; Academic Research Project &nbsp;|&nbsp; System Design</p>
+</div>
+
+<!-- ── MAIN CLASS DIAGRAM GRID ─────────────────────────────────────────── -->
+<div class="diagram">
+
+  <!-- ════════════ DATA MODELS (col 1–2) ════════════ -->
+
+  <!-- User (MongoDB Model) -->
+  <div class="cls theme-model">
+    <div class="cls-header">
+      <div class="dot">👤</div>
+      <div>
+        <span class="stereotype">«mongoose model»</span>
+        <span class="name">User</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Fields</div>
+      <div class="field"><span class="vis">+</span><span class="fname">userId</span><span class="ftype">: String</span><span class="tag idx">unique · idx</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">fullName</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">username</span><span class="ftype">: String</span><span class="tag idx">unique</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">email</span><span class="ftype">: String</span><span class="tag idx">unique</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">passwordHash</span><span class="ftype">: String</span><span class="tag sec">select:false</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">role</span><span class="ftype">: UserRole</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">mfaStatus</span><span class="ftype">: MFAStatus</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">accountStatus</span><span class="ftype">: AccountStatus</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">biometricHash</span><span class="ftype">: String</span><span class="tag sec">select:false</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">biometricEnrolledAt</span><span class="ftype">: Date</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">totpSecret</span><span class="ftype">: String</span><span class="tag sec">select:false</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">avatar</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">lastLogin</span><span class="ftype">: Date</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">failedLoginCount</span><span class="ftype">: Number</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">lockedUntil</span><span class="ftype">: Date</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">createdAt</span><span class="ftype">: Date</span><span class="tag">auto</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">updatedAt</span><span class="ftype">: Date</span><span class="tag">auto</span></div>
+    </div>
+  </div>
+
+  <!-- SecurityLog (MongoDB Model) -->
+  <div class="cls theme-model">
+    <div class="cls-header">
+      <div class="dot">📋</div>
+      <div>
+        <span class="stereotype">«mongoose model»</span>
+        <span class="name">SecurityLog</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Fields</div>
+      <div class="field"><span class="vis">+</span><span class="fname">logId</span><span class="ftype">: String</span><span class="tag idx">unique</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">timestamp</span><span class="ftype">: Date</span><span class="tag idx">idx</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">user</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">biometric</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">token</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">mfaResult</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">device</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">ipAddress</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">status</span><span class="ftype">: LogStatus</span><span class="tag idx">idx</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">createdAt</span><span class="ftype">: Date</span><span class="tag">auto</span></div>
+    </div>
+  </div>
+
+  <!-- Policy (MongoDB Model) -->
+  <div class="cls theme-model">
+    <div class="cls-header">
+      <div class="dot">⚙️</div>
+      <div>
+        <span class="stereotype">«mongoose model»</span>
+        <span class="name">Policy</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Fields</div>
+      <div class="field"><span class="vis">+</span><span class="fname">biometricEnabled</span><span class="ftype">: Boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">cryptoTokenEnabled</span><span class="ftype">: Boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">sessionDuration</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">maxAuthAttempts</span><span class="ftype">: Number</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">tokenExpiry</span><span class="ftype">: String</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">createdAt</span><span class="ftype">: Date</span><span class="tag">auto</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">updatedAt</span><span class="ftype">: Date</span><span class="tag">auto</span></div>
+    </div>
+  </div>
+
+  <!-- MFAState -->
+  <div class="cls theme-state">
+    <div class="cls-header">
+      <div class="dot">🔐</div>
+      <div>
+        <span class="stereotype">«interface / state»</span>
+        <span class="name">MFAState</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Fields</div>
+      <div class="field"><span class="vis">+</span><span class="fname">bioVerified</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">tokenVerified</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">bioFailed</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">tokenFailed</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">mfaVerified</span><span class="ftype">: boolean</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Derived</div>
+      <div class="field"><span class="vis">#</span><span class="fname">isFullyVerified</span><span class="ftype">: boolean</span><span class="tag">computed</span></div>
+      <div class="field"><span class="vis">#</span><span class="fname">hasFailed</span><span class="ftype">: boolean</span><span class="tag">computed</span></div>
+    </div>
+  </div>
+
+  <!-- ════════════ SERVICE / UTILITY CLASSES (col 1–2 row 2) ════════════ -->
+
+  <!-- CryptoService -->
+  <div class="cls theme-util">
+    <div class="cls-header">
+      <div class="dot">🔑</div>
+      <div>
+        <span class="stereotype">«utility class»</span>
+        <span class="name">CryptoService</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Methods</div>
+      <div class="method async static"><span class="vis">+</span><span class="mname">generateSHA256</span><span class="margs">(text: string)</span><span class="mret">: Promise&lt;string&gt;</span></div>
+      <div class="method async static"><span class="vis">+</span><span class="mname">analyzeFacialPresence</span><span class="margs">(video: HTMLVideoElement)</span><span class="mret">: Promise&lt;FaceResult&gt;</span></div>
+      <div class="method async static"><span class="vis">+</span><span class="mname">generateTOTP</span><span class="margs">(secret: string, step: number)</span><span class="mret">: Promise&lt;TOTPResult&gt;</span></div>
+      <div class="method async static"><span class="vis">+</span><span class="mname">verifyTOTPCode</span><span class="margs">(code: string, secret: string)</span><span class="mret">: Promise&lt;boolean&gt;</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Inner Types</div>
+      <div class="field"><span class="vis">+</span><span class="fname">FaceResult</span><span class="ftype">{ hasFace, reason, hash, skinPercentage, confidence }</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">TOTPResult</span><span class="ftype">{ token, rawOtp, timeRemaining, timeCounter }</span></div>
+    </div>
+  </div>
+
+  <!-- APIClient -->
+  <div class="cls theme-api">
+    <div class="cls-header">
+      <div class="dot">🌐</div>
+      <div>
+        <span class="stereotype">«api client»</span>
+        <span class="name">APIClient</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Attributes</div>
+      <div class="field"><span class="vis">-</span><span class="fname">API_BASE</span><span class="ftype">: string</span><span class="tag">const</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">_sessionToken</span><span class="ftype">: string | null</span><span class="tag sec">memory only</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Methods</div>
+      <div class="method static"><span class="vis">+</span><span class="mname">setSessionToken</span><span class="margs">(token: string)</span><span class="mret">: void</span></div>
+      <div class="method static"><span class="vis">+</span><span class="mname">clearSessionToken</span><span class="margs">()</span><span class="mret">: void</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">checkServerHealth</span><span class="margs">()</span><span class="mret">: Promise&lt;HealthDTO&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">loginApi</span><span class="margs">(user, pass)</span><span class="mret">: Promise&lt;AuthDTO&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">registerUserApi</span><span class="margs">(data)</span><span class="mret">: Promise&lt;UserDTO&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">enrollBiometricApi</span><span class="margs">(user, hash)</span><span class="mret">: Promise&lt;any&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">verifyBiometricApi</span><span class="margs">(user, hash)</span><span class="mret">: Promise&lt;BioResult&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">fetchUsersApi</span><span class="margs">()</span><span class="mret">: Promise&lt;User[]&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">fetchLogsApi</span><span class="margs">()</span><span class="mret">: Promise&lt;Log[]&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">createLogApi</span><span class="margs">(entry)</span><span class="mret">: Promise&lt;Log&gt;</span></div>
+    </div>
+  </div>
+
+  <!-- GatewayServer -->
+  <div class="cls theme-service">
+    <div class="cls-header">
+      <div class="dot">🖥️</div>
+      <div>
+        <span class="stereotype">«express server»</span>
+        <span class="name">GatewayServer</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Attributes</div>
+      <div class="field"><span class="vis">-</span><span class="fname">PORT</span><span class="ftype">: number</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">JWT_SECRET</span><span class="ftype">: string</span><span class="tag sec">env</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">isMongoConnected</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">failedLogins</span><span class="ftype">: Map&lt;string, LoginRecord&gt;</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">memUsers</span><span class="ftype">: Map&lt;string, User&gt;</span><span class="tag">fallback</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">memLogs</span><span class="ftype">: SecurityLog[]</span><span class="tag">fallback</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Middleware</div>
+      <div class="field"><span class="vis">+</span><span class="fname">helmet()</span><span class="ftype">HTTP security headers</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">cors(whitelist)</span><span class="ftype">Origin restriction</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">rateLimit(200/15m)</span><span class="ftype">Global throttle</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">authLimiter(20/15m)</span><span class="ftype">Auth throttle</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">requireAuth()</span><span class="ftype">JWT guard</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Route Methods</div>
+      <div class="method async"><span class="vis">+</span><span class="mname">GET /health</span><span class="margs"></span><span class="mret">HealthDTO</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">POST /register</span><span class="margs">(validated)</span><span class="mret">UserDTO</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">POST /login</span><span class="margs">(bcrypt + lockout)</span><span class="mret">AuthDTO+JWT</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">POST /enroll-biometric</span><span class="margs"></span><span class="mret">UserDTO</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">POST /verify-biometric</span><span class="margs"></span><span class="mret">BioResult</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">GET /users</span><span class="margs"></span><span class="mret">User[]</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">GET /logs</span><span class="margs"></span><span class="mret">Log[]</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">POST /logs</span><span class="margs"></span><span class="mret">Log</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Private Methods</div>
+      <div class="method"><span class="vis">-</span><span class="mname">isAccountLocked</span><span class="margs">(username)</span><span class="mret">: boolean</span></div>
+      <div class="method"><span class="vis">-</span><span class="mname">recordFailedLogin</span><span class="margs">(username)</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">-</span><span class="mname">signJWT</span><span class="margs">(payload)</span><span class="mret">: string</span></div>
+      <div class="method"><span class="vis">-</span><span class="mname">verifyJWT</span><span class="margs">(token)</span><span class="mret">: Payload|null</span></div>
+      <div class="method async"><span class="vis">-</span><span class="mname">seedInitialData</span><span class="margs">()</span><span class="mret">: Promise&lt;void&gt;</span></div>
+    </div>
+  </div>
+
+  <!-- App (React Root) -->
+  <div class="cls theme-ui">
+    <div class="cls-header">
+      <div class="dot">⚛️</div>
+      <div>
+        <span class="stereotype">«React root component»</span>
+        <span class="name">App</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">State</div>
+      <div class="field"><span class="vis">+</span><span class="fname">currentScreen</span><span class="ftype">: ScreenID</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">isAuthenticated</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">userRole</span><span class="ftype">: 'user' | 'admin'</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">activeUsername</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">mfaState</span><span class="ftype">: MFAState</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">devices</span><span class="ftype">: IoTDevice[]</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">users</span><span class="ftype">: User[]</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">logs</span><span class="ftype">: SecurityLog[]</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Handlers</div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleLoginSuccess</span><span class="margs">(username)</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleLogout</span><span class="margs">()</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleBioSuccess</span><span class="margs">(hash)</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleBioFail</span><span class="margs">()</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleTokenSuccess</span><span class="margs">()</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleTokenFail</span><span class="margs">()</span><span class="mret">: void</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleResetMfa</span><span class="margs">()</span><span class="mret">: void</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">logEvent</span><span class="margs">(entry)</span><span class="mret">: Promise&lt;void&gt;</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Renders (17 screens)</div>
+      <div class="field"><span class="vis">+</span><span class="fname">LandingPage | LoginPage | RegistrationPage</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">BiometricEnrollmentPage | MFAAuthenticationPage</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">BiometricVerificationScreen | CryptographicTokenScreen</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">MFAResultPage | UserDashboard | IoTDeviceSection</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">SecurityStatusPanel | AdminDashboard | UserManagement</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">AuthenticationLogs | MFAPolicyPage | SystemArchitecturePage</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">MFAFlowDiagramView</span></div>
+    </div>
+  </div>
+
+  <!-- IoTDevice -->
+  <div class="cls theme-state">
+    <div class="cls-header">
+      <div class="dot">📡</div>
+      <div>
+        <span class="stereotype">«data interface»</span>
+        <span class="name">IoTDevice</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Fields</div>
+      <div class="field"><span class="vis">+</span><span class="fname">id</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">name</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">type</span><span class="ftype">: 'sensor' | 'camera' | 'actuator'</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">status</span><span class="ftype">: 'Online' | 'Offline'</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">value</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">metricName</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">lastUpdated</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">ip</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">location</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">?</span><span class="fname">toggleable</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">?</span><span class="fname">isAlert</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">?</span><span class="fname">fps</span><span class="ftype">: number</span></div>
+    </div>
+  </div>
+
+  <!-- BiometricVerificationScreen -->
+  <div class="cls theme-ui">
+    <div class="cls-header">
+      <div class="dot">📷</div>
+      <div>
+        <span class="stereotype">«React screen»</span>
+        <span class="name">BiometricVerificationScreen</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Props</div>
+      <div class="field"><span class="vis">+</span><span class="fname">mfaState</span><span class="ftype">: MFAState</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">currentUsername</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">onBioSuccess</span><span class="ftype">: (hash) => void</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">onBioFail</span><span class="ftype">: () => void</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">onNavigate</span><span class="ftype">: (screen) => void</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">State</div>
+      <div class="field"><span class="vis">-</span><span class="fname">scanState</span><span class="ftype">: 'idle'|'scanning'|'verified'|'failed'</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">cameraActive</span><span class="ftype">: boolean</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">videoRef</span><span class="ftype">: Ref&lt;HTMLVideoElement&gt;</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Methods</div>
+      <div class="method async"><span class="vis">+</span><span class="mname">startCamera</span><span class="margs">()</span><span class="mret">: Promise&lt;void&gt;</span></div>
+      <div class="method async"><span class="vis">+</span><span class="mname">handleScan</span><span class="margs">()</span><span class="mret">: Promise&lt;void&gt;</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">stopCamera</span><span class="margs">()</span><span class="mret">: void</span></div>
+    </div>
+  </div>
+
+  <!-- CryptographicTokenScreen -->
+  <div class="cls theme-ui">
+    <div class="cls-header">
+      <div class="dot">🔒</div>
+      <div>
+        <span class="stereotype">«React screen»</span>
+        <span class="name">CryptographicTokenScreen</span>
+      </div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Props</div>
+      <div class="field"><span class="vis">+</span><span class="fname">mfaState</span><span class="ftype">: MFAState</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">onTokenSuccess</span><span class="ftype">: () => void</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">onTokenFail</span><span class="ftype">: () => void</span></div>
+      <div class="field"><span class="vis">+</span><span class="fname">onNavigate</span><span class="ftype">: (screen) => void</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">State</div>
+      <div class="field"><span class="vis">-</span><span class="fname">input</span><span class="ftype">: string</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">status</span><span class="ftype">: 'idle'|'verified'|'failed'</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">totp</span><span class="ftype">: TOTPResult</span></div>
+      <div class="field"><span class="vis">-</span><span class="fname">tokenId</span><span class="ftype">: string</span></div>
+    </div>
+    <div class="cls-section">
+      <div class="section-label">Methods</div>
+      <div class="method async"><span class="vis">+</span><span class="mname">handleVerify</span><span class="margs">(e)</span><span class="mret">: Promise&lt;void&gt;</span></div>
+      <div class="method"><span class="vis">+</span><span class="mname">handleCopy</span><span class="margs">()</span><span class="mret">: void</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── ENUMERATIONS ─────────────────────────────────────────────────────── -->
+<div class="enums">
+  <div class="enum-box">
+    <div class="enum-header"><span>«enumeration»</span>UserRole</div>
+    <div class="enum-val">Administrator</div>
+    <div class="enum-val">Security Auditor</div>
+    <div class="enum-val">Gateway Operator</div>
+    <div class="enum-val">Field Researcher</div>
+    <div class="enum-val">System Viewer</div>
+  </div>
+  <div class="enum-box">
+    <div class="enum-header"><span>«enumeration»</span>MFAStatus</div>
+    <div class="enum-val">Enrolled &amp; Active</div>
+    <div class="enum-val">Pending Enrollment</div>
+    <div class="enum-val">Pending Token</div>
+    <div class="enum-val">Disabled</div>
+  </div>
+  <div class="enum-box">
+    <div class="enum-header"><span>«enumeration»</span>AccountStatus</div>
+    <div class="enum-val">Active</div>
+    <div class="enum-val">Suspended</div>
+    <div class="enum-val">Pending</div>
+  </div>
+  <div class="enum-box">
+    <div class="enum-header"><span>«enumeration»</span>LogStatus</div>
+    <div class="enum-val">Success</div>
+    <div class="enum-val">Failed</div>
+    <div class="enum-val">Warning</div>
+  </div>
+</div>
+
+<!-- ── RELATIONSHIPS TABLE ─────────────────────────────────────────────── -->
+<div class="relations">
+  <div class="relations-header">CLASS RELATIONSHIPS</div>
+  <div class="rel-grid">
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">App</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">MFAState</span>
+        <span class="rel-type">uses / owns</span>
+      </div>
+      <div class="rel-label">App holds and mutates mfaState</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">App</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">APIClient</span>
+        <span class="rel-type">dependency</span>
+      </div>
+      <div class="rel-label">App calls APIClient to sync with server</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">App</span>
+        <span class="rel-sym">─────────────◇</span>
+        <span class="rel-to">IoTDevice[]</span>
+        <span class="rel-type">aggregation</span>
+      </div>
+      <div class="rel-label">App contains device list (1..n)</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">BiometricVerificationScreen</span>
+        <span class="rel-sym">───▶</span>
+        <span class="rel-to">CryptoService</span>
+        <span class="rel-type">dependency</span>
+      </div>
+      <div class="rel-label">Uses analyzeFacialPresenceAndExtractHash()</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">BiometricVerificationScreen</span>
+        <span class="rel-sym">───▶</span>
+        <span class="rel-to">APIClient</span>
+        <span class="rel-type">dependency</span>
+      </div>
+      <div class="rel-label">Calls verifyBiometricApi()</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">CryptographicTokenScreen</span>
+        <span class="rel-sym">────▶</span>
+        <span class="rel-to">CryptoService</span>
+        <span class="rel-type">dependency</span>
+      </div>
+      <div class="rel-label">Uses generateTOTP() and verifyTOTPCode()</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">GatewayServer</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">User</span>
+        <span class="rel-type">uses (CRUD)</span>
+      </div>
+      <div class="rel-label">register, login, enroll-biometric, verify</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">GatewayServer</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">SecurityLog</span>
+        <span class="rel-type">creates</span>
+      </div>
+      <div class="rel-label">Every auth event logged (POST /logs)</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">GatewayServer</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">Policy</span>
+        <span class="rel-type">reads</span>
+      </div>
+      <div class="rel-label">Enforces security policy at auth time</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">APIClient</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">GatewayServer</span>
+        <span class="rel-type">HTTP / REST</span>
+      </div>
+      <div class="rel-label">fetch() over TLS to Express API on :5000</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">User</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">UserRole</span>
+        <span class="rel-type">uses enum</span>
+      </div>
+      <div class="rel-label">role field constrained by UserRole enum</div>
+    </div>
+
+    <div class="rel-item">
+      <div class="rel-arrow">
+        <span class="rel-from">User</span>
+        <span class="rel-sym">──────────────▶</span>
+        <span class="rel-to">MFAStatus</span>
+        <span class="rel-type">uses enum</span>
+      </div>
+      <div class="rel-label">mfaStatus field constrained by MFAStatus enum</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── LEGEND ──────────────────────────────────────────────────────────── -->
+<div class="legend">
+  <span class="legend-title">Legend</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#1e3a8a"></div>MongoDB Model</div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#065f46"></div>Express Server</div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#4f46e5"></div>React Component</div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#92400e"></div>Utility Class</div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#0c4a6e"></div>API Client</div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item"><div class="legend-dot" style="background:#581c87"></div>State / Interface</div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item"><span style="font-family:monospace;font-size:11px;color:#64748b">+ public &nbsp; - private &nbsp; # computed &nbsp; ? optional</span></div>
+  <span class="legend-sep">|</span>
+  <div class="legend-item" style="font-family:monospace;font-size:10px;color:#dc2626">🔴 select:false = never exposed in API</div>
+</div>
+
+<!-- ── PRINT BUTTON ─────────────────────────────────────────────────────── -->
+<div class="no-print" style="text-align:center;margin-top:28px;">
+  <button onclick="window.print()"
+    style="padding:10px 28px;background:#1e3a8a;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;box-shadow:0 2px 8px rgba(30,58,138,.3)">
+    🖨️ &nbsp;Print / Save as PDF Image
+  </button>
+  <p style="margin-top:8px;font-size:11px;color:#94a3b8;font-family:monospace">
+    Use Ctrl+P → Save as PDF, or right-click → screenshot for PNG export
+  </p>
+</div>
+
+</body>
+</html>
